@@ -28,12 +28,12 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 	echo "--------------------------------"
 
 	box forgebox login username="$INPUT_FORGEBOX_USER" password="$INPUT_FORGEBOX_PASS" || exit 1;
-	output=$( box publish directory="$FULL_DIR" force="$FORCE" )
+	output=$(box publish directory="$FULL_DIR" force="$FORCE" 2>&1)
 	result=$?
 
 	echo $output
 
-	if [[ $result == "1" ]] ; then
+	if [ $result -ne 0 ]; then
 		if [[ "$output" == *"408 Request Time-out"*  &&  "$IGNORE_TIMEOUTS" == "true" ]] ; then
 			echo "IGNORING timeout from forgebox due to IGNORE_TIMEOUTS flag".
 		else
