@@ -37,7 +37,6 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 	if [ $result -ne 0 ]; then
 		slug=$(grep -o '"slug"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
 		version=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
-		version=${version%%+*}
 		published="false"
 
 		if [[ -n "$slug" && -n "$version" ]]; then
@@ -46,7 +45,7 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 			show_result=$?
 
 			compact_show=$(printf '%s' "$show_output" | tr -d '[:space:]')
-			if [[ $show_result -eq 0 && "$compact_show" == *"\"version\":\"${version}+"* ]]; then
+			if [[ $show_result -eq 0 && "$compact_show" == *"\"version\":\"${version}"* ]]; then
 				echo "ForgeBox lists version ${version}. Treating publish as successful."
 				published="true"
 			elif [[ $show_result -ne 0 ]]; then
