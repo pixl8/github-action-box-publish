@@ -32,7 +32,6 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 	result=$?
 
 	echo "$output"
-	echo "Result: $result"
 
 	if [ $result -ne 0 ]; then
 		slug=$(grep -o '"slug"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
