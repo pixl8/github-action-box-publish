@@ -41,18 +41,20 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 		if [[ -n "$slug" && -n "$location" ]]; then
 			echo "Publish command returned an error. Checking ForgeBox for slug: ${slug}, downloadURL: ${location}"
 
-			show_output=$(box forgebox show slug="$slug" json=true 2>&1)
+			show_file="/tmp/forgebox-show.json"
+			box forgebox show slug="$slug" json=true > "$show_file" 2>&1
 			show_result=$?
 
-			if [[ $show_result -eq 0 ]] && printf '%s\n' "$show_output" | grep -F -q -- "$location"; then
+			if tr -d '[:space:]' < "$show_file" | grep -F -q -- "$location"; then
 				echo "ForgeBox lists version with downloadURL ${location}. Treating publish as successful."
 				published="true"
 			elif [[ $show_result -eq 0 ]]; then
 				echo "ForgeBox response did not contain ${location}"
 			else
 				echo "ForgeBox show command returned an error:"
-				echo "$show_output"
+				cat "$show_file"
 			fi
+			rm -f "$show_file"
 		else
 			echo "Could not read slug or location from $BOX_JSON_FILE to verify the ForgeBox publish."
 		fi
