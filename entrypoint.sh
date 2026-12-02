@@ -35,19 +35,16 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 
 	if [ $result -ne 0 ]; then
 		slug=$(grep -o '"slug"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
-		version=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
 		location=$(grep -o '"location"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
 		published="false"
 
-		if [[ -n "$slug" && -n "$version" ]]; then
+		if [[ -n "$slug" && -n "$location" ]]; then
 			echo "Publish command returned an error. Checking ForgeBox for slug: ${slug}, downloadURL: ${location}"
-			echo "Wait 10 seconds..."
-			sleep 10 # give forgebox a chance to index the new version
+
 			show_output=$(box forgebox show slug="$slug" json=true 2>&1)
 			show_result=$?
 
-			compact_show=$(printf '%s' "$show_output" | tr -d '[:space:]')
-			if [[ $show_result -eq 0 && "$compact_show" == *"${location}"* ]]; then
+			if [[ $show_result -eq 0 ]] && printf '%s\n' "$show_output" | grep -F -q -- "$location"; then
 				echo "ForgeBox lists version with downloadURL ${location}. Treating publish as successful."
 				published="true"
 			elif [[ $show_result -eq 0 ]]; then
@@ -57,7 +54,7 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 				echo "$show_output"
 			fi
 		else
-			echo "Could not read slug or version from $BOX_JSON_FILE to verify the ForgeBox publish."
+			echo "Could not read slug or location from $BOX_JSON_FILE to verify the ForgeBox publish."
 		fi
 
 		if [[ "$published" != "true" ]]; then
