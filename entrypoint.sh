@@ -40,6 +40,8 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 
 		if [[ -n "$slug" && -n "$location" ]]; then
 			echo "Publish command returned an error. Checking ForgeBox for slug: ${slug}, downloadURL: ${location}"
+			echo "Wait 5 seconds..."
+			sleep 5 # give forgebox a chance to index the new version
 
 			show_file="/tmp/forgebox-show.json"
 			box forgebox show slug="$slug" json=true > "$show_file" 2>&1
