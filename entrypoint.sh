@@ -31,13 +31,39 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 	output=$(box publish directory="$FULL_DIR" force="$FORCE" 2>&1)
 	result=$?
 
-	echo $output
+	echo "$output"
+	echo "Result: $result"
 
 	if [ $result -ne 0 ]; then
-		if [[ "$output" == *"408 Request Time-out"*  &&  "$IGNORE_TIMEOUTS" == "true" ]] ; then
-			echo "IGNORING timeout from forgebox due to IGNORE_TIMEOUTS flag".
+		slug=$(grep -o '"slug"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
+		version=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$BOX_JSON_FILE" | head -n 1 | sed -E 's/.*"([^"]*)"$/\1/')
+		version=${version%%+*}
+		published="false"
+
+		if [[ -n "$slug" && -n "$version" ]]; then
+			echo "Publish command returned an error. Checking ForgeBox for slug=${slug} version=${version}"
+			show_output=$(box forgebox show slug="$slug" json=true 2>&1)
+			show_result=$?
+
+			compact_show=$(printf '%s' "$show_output" | tr -d '[:space:]')
+			if [[ $show_result -eq 0 && "$compact_show" == *"\"version\":\"${version}+"* ]]; then
+				echo "ForgeBox lists version ${version}. Treating publish as successful."
+				published="true"
+			elif [[ $show_result -ne 0 ]]; then
+				echo "$show_output"
+			else
+				echo "ForgeBox response did not contain \"version\":\"${version}+\"."
+			fi
 		else
-			exit 1
+			echo "Could not read slug or version from $BOX_JSON_FILE to verify the ForgeBox publish."
+		fi
+
+		if [[ "$published" != "true" ]]; then
+			if [[ "$output" == *"408 Request Time-out"*  &&  "$IGNORE_TIMEOUTS" == "true" ]] ; then
+				echo "IGNORING timeout from forgebox due to IGNORE_TIMEOUTS flag".
+			else
+				exit 1
+			fi
 		fi
 	fi
 
