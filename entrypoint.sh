@@ -47,7 +47,6 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 			show_result=$?
 
 			compact_show=$(printf '%s' "$show_output" | tr -d '[:space:]')
-			echo "${compact_show}"
 			if [[ $show_result -eq 0 && "$compact_show" == *"${location}"* ]]; then
 				echo "ForgeBox lists version with downloadURL ${location}. Treating publish as successful."
 				published="true"
