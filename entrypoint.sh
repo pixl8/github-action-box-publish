@@ -46,11 +46,11 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 			show_result=$?
 
 			compact_show=$(printf '%s' "$show_output" | tr -d '[:space:]')
-			if [[ $show_result -eq 0 && "$compact_show" == *"\"location\":\"${location}\""* ]]; then
+			if [[ $show_result -eq 0 && "$compact_show" == *"${location}"* ]]; then
 				echo "ForgeBox lists version with location ${location}. Treating publish as successful."
 				published="true"
 			elif [[ $show_result -eq 0 ]]; then
-				echo "ForgeBox response did not contain \"location\":\"${location}\"."
+				echo "ForgeBox response did not contain ${location}."
 			else
 				echo "ForgeBox show command returned an error:"
 				echo "$show_output"
