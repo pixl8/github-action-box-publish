@@ -40,22 +40,32 @@ if [[ -f $BOX_JSON_FILE ]] ; then
 
 		if [[ -n "$slug" && -n "$location" ]]; then
 			echo "Publish command returned an error. Checking ForgeBox for slug: ${slug}, downloadURL: ${location}"
-			echo "Wait 5 seconds..."
-			sleep 5 # give forgebox a chance to index the new version
 
 			show_file="/tmp/forgebox-show.json"
-			box forgebox show slug="$slug" json=true > "$show_file" 2>&1
-			show_result=$?
+			for attempt in 1 2; do
+				box forgebox show slug="$slug" json=true > "$show_file" 2>&1
+				show_result=$?
 
-			if tr -d '[:space:]' < "$show_file" | grep -F -q -- "$location"; then
-				echo "ForgeBox lists version with downloadURL ${location}. Treating publish as successful."
-				published="true"
-			elif [[ $show_result -eq 0 ]]; then
-				echo "ForgeBox response did not contain ${location}"
-			else
-				echo "ForgeBox show command returned an error:"
-				cat "$show_file"
-			fi
+				if tr -d '[:space:]' < "$show_file" | grep -F -q -- "$location"; then
+					echo "ForgeBox lists version with downloadURL ${location}. Treating publish as successful."
+					published="true"
+					break
+				fi
+
+				if [[ "$attempt" -eq 1 && "$show_result" -eq 0 ]]; then
+					echo "ForgeBox response did not contain ${location}. Waiting 10 seconds before checking again..."
+					sleep 10
+					continue
+				fi
+
+				if [[ "$show_result" -eq 0 ]]; then
+					echo "ForgeBox response did not contain ${location}"
+				else
+					echo "ForgeBox show command returned an error:"
+					cat "$show_file"
+				fi
+				break
+			done
 			rm -f "$show_file"
 		else
 			echo "Could not read slug or location from $BOX_JSON_FILE to verify the ForgeBox publish."
